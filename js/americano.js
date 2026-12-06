@@ -13,15 +13,17 @@
 // Sitting out = 5, the average. In timed Mexicano a drawn round is only fixed once its first score is entered,
 // because a timed score can't tell a live score from a final one.
 //
-// This file only takes over when a tournament's style is "americano", "mexicano" or "mexicano_time": it wraps the Groups + knockout functions
+// Timed Americano ("americano_time") is the Americano rotation with the same timed scoring.
+//
+// This file only takes over when a tournament's style is "americano", "americano_time", "mexicano" or "mexicano_time": it wraps the Groups + knockout functions
 // (allMatches, score checks, setup, schedule, results, sharing, printing) and calls the originals otherwise.
 const AM_MAX=24,AM_POINTS=[16,21,24,32],TIME_SHARE=10,TIME_MAX=99;
-const AM_STYLES=["americano","mexicano","mexicano_time"];
+const AM_STYLES=["americano","americano_time","mexicano","mexicano_time"];
 const isAm=()=>AM_STYLES.includes(state.style);
 const isMx=()=>state.style==="mexicano"||state.style==="mexicano_time";
-const amLabel=()=>state.style==="mexicano_time"?"Mexicano (timed)":isMx()?"Mexicano":"Americano";
+const amLabel=()=>state.style==="mexicano_time"?"Mexicano (timed)":state.style==="americano_time"?"Americano (timed)":isMx()?"Mexicano":"Americano";
 function amPoints(){const v=+state.settings.points;return v>=4&&v<=64?v:24}
-const amTimed=()=>state.style==="mexicano_time";
+const amTimed=()=>state.style==="mexicano_time"||state.style==="americano_time";
 // Points a player earns from one match: in timed play their share of the rounds, otherwise the points their pair won
 function amShare(f,a){return amTimed()?(f+a?Math.round(100*TIME_SHARE*f/(f+a))/100:TIME_SHARE/2):f}
 const amSitPts=()=>amTimed()?TIME_SHARE/2:amPoints()/2;

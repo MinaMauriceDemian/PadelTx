@@ -8,9 +8,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23E4F53B'/%3E%3Cpath d='M4.5 6c3.2 2.7 3.2 9.3 0 12M19.5 6c-3.2 2.7-3.2 9.3 0 12' fill='none' stroke='%230B3D91' stroke-width='1.8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap">
-<script src="js/theme.js?v=20261120"></script>
-<link rel="stylesheet" href="css/styles.css?v=20261120">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<script src="js/theme.js?v=20261217"></script>
+<link rel="stylesheet" href="css/styles.css?v=20261217">
 </head>
 <body>
 <div id="appView">
@@ -191,17 +191,37 @@
 <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
 <symbol id="i-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7.5 12h9"/><rect x="3.5" y="7" width="4" height="10" rx="1"/><rect x="16.5" y="7" width="4" height="10" rx="1"/><path d="M2 10v4M22 10v4"/></symbol>
 </defs></svg>
-<div id="landing" class="landing" hidden>
-<div class="land-hero"><svg class="herocourt" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="10" width="380" height="180" rx="3"/><path d="M75 10v180M325 10v180M75 100h250"/></g><path d="M200 4v192" stroke="currentColor" stroke-width="3" stroke-dasharray="2 5"/><circle class="hc-ball" cx="128" cy="162" r="7"/></svg><div class="hero-tools"><button type="button" class="hbtn" id="heroSignIn" onclick="toLogin()">Sign in</button><button type="button" class="hbtn" id="heroProfile" onclick="openMyProfile()" hidden>My profile</button><button type="button" class="hbtn" id="heroSignOut" onclick="doSignOut()" hidden>Sign out</button><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div><h1 class="brand"><a href="#" class="brandlink" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a></h1><p class="hero-tag">Live padel tournaments: follow the scores, or run your own.</p></div>
-<div class="land-grid">
-<nav class="hometiles" aria-label="Padel Tour">
-<button type="button" class="htile ht-follow" onclick="location.hash='tours'"><span class="ht-ic"><svg class="ic" aria-hidden="true"><use href="#i-court"></use></svg></span><span class="ht-txt"><b>Follow a tournament</b><small>Live scores, tables and brackets. No account needed.</small><span class="ht-badges" id="tileFollowBadges"></span></span><span class="ht-go" aria-hidden="true">›</span></button>
-<button type="button" class="htile ht-create" onclick="location.hash='mine'"><span class="ht-ic"><svg class="ic" aria-hidden="true"><use href="#i-trophy"></use></svg></span><span class="ht-txt"><b id="tileMineTitle">Create a tournament</b><small id="tileMineSub">Schedule, live scores and leaderboard, free in a minute.</small></span><span class="ht-go" aria-hidden="true">›</span></button>
-<button type="button" class="htile ht-market" onclick="openMarket()"><span class="ht-ic"><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg></span><span class="ht-txt"><b>Marketplace</b><small>Partners, used gear, coaches and donation gifts.</small></span><span class="ht-go" aria-hidden="true">›</span></button>
-<button type="button" class="htile ht-gym" onclick="openGym()"><span class="ht-ic"><svg class="ic" aria-hidden="true"><use href="#i-dumbbell"></use></svg></span><span class="ht-txt"><b>Training</b><small>Plan your gym days, log every set and track your progress.</small></span><span class="ht-go" aria-hidden="true">›</span></button>
-<button type="button" class="htile ht-me" onclick="authUser?openMyProfile():toLogin()"><span class="ht-ic"><svg class="ic" aria-hidden="true"><use href="#i-user"></use></svg></span><span class="ht-txt"><b id="tileMeTitle">Sign in</b><small id="tileMeSub">Create tournaments, register and keep your player profile.</small></span><span class="ht-go" aria-hidden="true">›</span></button>
+<div id="landing" class="landing hp" hidden>
+<div class="hp-hero">
+<figure class="hp-photo"><img src="img/hero-padel.jpg?v=2" alt="A padel player celebrating a point with a clenched fist on a blue court" width="1000" height="1496" fetchpriority="high"></figure>
+<nav class="hp-nav" aria-label="Main"><h1 class="brand"><a href="#" class="brandlink" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a></h1>
+<div class="hp-links"><a href="#tours">Tournaments</a><a href="#mine">My tournaments</a><a href="#" onclick="openGym();return false">Training</a><a href="#market">Marketplace</a></div>
+<div class="hero-tools"><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button><button type="button" class="hbtn" id="heroProfile" onclick="openMyProfile()" hidden>My profile</button><button type="button" class="hbtn" id="heroSignOut" onclick="doSignOut()" hidden>Sign out</button><button type="button" class="hp-pill" id="heroSignIn" onclick="toLogin()">Sign in</button></div>
 </nav>
-<div class="card land-card installtip" id="installTip" style="grid-column:1/-1" hidden>
+<div class="hp-main">
+<div class="hp-copy">
+<p class="hp-h"><span>Play.</span><span>Track.</span><span class="hp-glow">Compete.</span></p>
+<p class="hp-sub">Run padel tournaments, follow live scores and track your level, all in one place.</p>
+<div class="hp-ctas"><button type="button" class="hp-btn" onclick="startCreate()">Create a tournament</button><button type="button" class="hp-btn ghost" onclick="location.hash='tours'">Follow a tournament</button></div>
+</div>
+</div>
+<nav class="hp-feats" aria-label="Padel Tour">
+<button type="button" class="hp-feat" onclick="location.hash='tours'"><svg class="ic" aria-hidden="true"><use href="#i-court"></use></svg><b>Follow live scores</b><span class="ht-badges" id="tileFollowBadges"></span></button>
+<button type="button" class="hp-feat" onclick="location.hash='mine'"><svg class="ic" aria-hidden="true"><use href="#i-trophy"></use></svg><b id="tileMineTitle">Create a tournament</b><small id="tileMineSub" hidden></small></button>
+<button type="button" class="hp-feat" onclick="openMarket()"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg><b>Connect with players</b></button>
+<button type="button" class="hp-feat" onclick="openGym()"><svg class="ic" aria-hidden="true"><use href="#i-trend"></use></svg><b>Improve your game</b></button>
+</nav>
+<p class="hp-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Ale_Galan_Padel.jpg" target="_blank" rel="noopener">Andreaa380</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, cropped</p>
+</div>
+<section class="hp-sec"><div class="hp-card">
+<div class="hp-sechead"><h2>Upcoming tournaments</h2><a href="#tours">View all →</a></div>
+<div id="homeTours" class="hp-tlist"><p class="note">Loading tournaments…</p></div>
+</div></section>
+<section class="hp-perf"><div class="hp-perf-in">
+<div class="hp-perf-copy"><h2>Track your performance</h2><p id="tileMeSub"></p><button type="button" class="hp-btn ghost" onclick="authUser?openMyProfile():toLogin()"><span id="tileMeTitle">Sign in</span> →</button></div>
+<div class="hp-stat" id="homeStats"></div>
+</div></section>
+<div class="hp-install"><div class="card land-card installtip" id="installTip" style="grid-column:1/-1" hidden>
 <div><b>Keep Padel Tour one tap away</b><p class="note" id="installHow" style="margin:4px 0 0"></p></div>
 <div class="actions" style="margin:0"><button class="primary" id="installBtn" onclick="doInstall()" hidden>Add to home screen</button><button class="secondary" onclick="hideInstallTip()">Not now</button></div>
 </div>
@@ -209,7 +229,7 @@
 <footer class="sitefoot"><button type="button" onclick="openInfo('about')">About &amp; contact</button><span aria-hidden="true">·</span><button type="button" onclick="openInfo('privacy')">Privacy</button><span aria-hidden="true">·</span><span class="copyr">© 2026 Mina Maurice Demian. All rights reserved.</span></footer>
 </div>
 <div id="toursView" class="landing" hidden>
-<div class="land-hero mkt-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div><h1>Follow a tournament</h1><p>Live and today first. Tap one to follow it, no account needed.</p></div>
+<div class="land-hero mkt-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><nav class="hp-links pg-links" aria-label="Main"><a href="#tours" aria-current="page">Tournaments</a><a href="#mine">My tournaments</a><a href="#" onclick="openGym();return false">Training</a><a href="#market">Marketplace</a></nav><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div><h1>Follow a tournament</h1><p>Live and today first. Tap one to follow it, no account needed.</p></div>
 <div class="mkt-wrap">
 <div class="card land-card joincard" id="joinCard" style="grid-column:1/-1">
 <div><h2>Join with a code</h2><p class="note">Got a tournament code on WhatsApp? Type it here.</p></div>
@@ -232,7 +252,7 @@
 </div>
 </div>
 <div id="mineView" class="landing" hidden>
-<div class="land-hero mkt-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div><h1>My tournaments</h1><p>Create a tournament, or open one you run.</p></div>
+<div class="land-hero mkt-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><nav class="hp-links pg-links" aria-label="Main"><a href="#tours">Tournaments</a><a href="#mine" aria-current="page">My tournaments</a><a href="#" onclick="openGym();return false">Training</a><a href="#market">Marketplace</a></nav><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div><h1>My tournaments</h1><p>Create a tournament, or open one you run.</p></div>
 <div class="mkt-wrap">
 <div class="card land-card mycard-box" id="lIn" hidden>
 <div class="pubhead"><div><h2>My tournaments</h2><p class="note" id="lWho" style="margin:0"></p></div><div class="pubtools"><button class="secondary" onclick="openMatchDlg()">+ Add a match</button><button class="primary" id="newTBtn" onclick="toggleNewT()">+ New tournament</button></div></div>
@@ -270,7 +290,7 @@
 <footer class="sitefoot"><button type="button" onclick="openInfo('about')">About &amp; contact</button><span aria-hidden="true">·</span><button type="button" onclick="openInfo('privacy')">Privacy</button><span aria-hidden="true">·</span><span class="copyr">© 2026 Mina Maurice Demian. All rights reserved.</span></footer>
 </div>
 <div id="marketView" class="landing" hidden>
-<div class="land-hero mkt-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div><h1>Marketplace</h1><p id="mktIntro"></p></div>
+<div class="land-hero mkt-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><nav class="hp-links pg-links" aria-label="Main"><a href="#tours">Tournaments</a><a href="#mine">My tournaments</a><a href="#" onclick="openGym();return false">Training</a><a href="#market" aria-current="page">Marketplace</a></nav><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div><h1>Marketplace</h1><p id="mktIntro"></p></div>
 <div class="mkt-wrap">
 <div class="card mkt-bar">
 <div class="seg mkt-cats" id="mktCats"></div>
@@ -298,7 +318,7 @@
 </form></dialog>
 <dialog id="photoDlg" class="photodlg" onclick="if(event.target===this)this.close()"><div class="pv-top"><b id="pvTitle" dir="auto"></b><button type="button" class="secondary" onclick="$('photoDlg').close()">Close</button></div><div id="pvBody" class="pv-body"></div></dialog>
 <div id="gymView" class="landing" hidden>
-<div class="land-hero mkt-hero gym-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><div class="hero-tools static"><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div></div><h1>Training</h1><p id="gymIntro"></p></div>
+<div class="land-hero mkt-hero gym-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><nav class="hp-links pg-links" aria-label="Main"><a href="#tours">Tournaments</a><a href="#mine">My tournaments</a><a href="#" onclick="openGym();return false" aria-current="page">Training</a><a href="#market">Marketplace</a></nav><div class="hero-tools static"><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div></div><h1>Training</h1><p id="gymIntro"></p></div>
 <div class="mkt-wrap gym-wrap" id="gymBody"></div>
 <div id="gymRest" class="gx-rest" hidden><div class="rp"></div><span>Rest</span><span class="rt">0:00</span><span class="grow"></span><button type="button" class="secondary" data-g="rest-">−15 s</button><button type="button" class="secondary" data-g="rest+">+15 s</button><button type="button" class="primary" data-g="restskip">Skip</button></div>
 <footer class="sitefoot"><button type="button" onclick="openInfo('about')">About &amp; contact</button><span aria-hidden="true">·</span><button type="button" onclick="openInfo('privacy')">Privacy</button><span aria-hidden="true">·</span><span class="copyr">© 2026 Mina Maurice Demian. All rights reserved.</span></footer>
@@ -306,7 +326,7 @@
 <dialog id="gymDlg" class="gymdlg"><div class="dlg" id="gymDlgBody"></div></dialog>
 <dialog id="matchDlg"><div class="dlg" id="matchDlgBody"></div></dialog>
 <div id="profileView" class="landing" hidden>
-<div class="land-hero prof-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><div class="hero-tools static"><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div></div></div>
+<div class="land-hero prof-hero"><div class="mkt-top"><a href="#" class="brandlink mini" onclick="brandHome();return false" title="Go to the home page"><svg class="ballmark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#E4F53B"></circle><path d="M5 6.5c3 2.5 3 8.5 0 11M19 6.5c-3 2.5-3 8.5 0 11" fill="none" stroke="#0B3D91" stroke-width="1.6"></path></svg><span>Padel Tour</span></a><nav class="hp-links pg-links" aria-label="Main"><a href="#tours">Tournaments</a><a href="#mine">My tournaments</a><a href="#" onclick="openGym();return false">Training</a><a href="#market">Marketplace</a></nav><div class="hero-tools static"><button type="button" class="hbtn themebtn" onclick="toggleTheme()" aria-label="Switch day/night mode"><svg class="ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button></div></div></div>
 <div class="prof-wrap" id="profileBody"></div>
 <footer class="sitefoot"><button type="button" onclick="openInfo('about')">About &amp; contact</button><span aria-hidden="true">·</span><button type="button" onclick="openInfo('privacy')">Privacy</button><span aria-hidden="true">·</span><span class="copyr">© 2026 Mina Maurice Demian. All rights reserved.</span></footer>
 </div>
@@ -413,25 +433,25 @@
 </div></dialog>
 <div id="printArea"></div>
 
-<script src="js/config.js?v=20261120"></script>
-<script src="js/app.js?v=20261120"></script>
-<script src="js/engine.js?v=20261120"></script>
-<script src="js/setup.js?v=20261120"></script>
-<script src="js/schedule.js?v=20261120"></script>
-<script src="js/results.js?v=20261120"></script>
-<script src="js/share.js?v=20261120"></script>
-<script src="js/market.js?v=20261120"></script>
-<script src="js/players.js?v=20261120"></script>
-<script src="js/register.js?v=20261120"></script>
-<script src="js/profile.js?v=20261120"></script>
-<script src="js/americano.js?v=20261120"></script>
-<script src="js/dashboard.js?v=20261120"></script>
-<script src="js/chat.js?v=20261120"></script>
-<script src="js/friendly.js?v=20261120"></script>
-<script src="js/gym.js?v=20261120"></script>
-<script src="js/follow.js?v=20261120"></script>
-<script src="js/info.js?v=20261120"></script>
-<script src="js/main.js?v=20261120"></script>
-<script type="module" src="js/cloud.js?v=20261120"></script>
+<script src="js/config.js?v=20261217"></script>
+<script src="js/app.js?v=20261217"></script>
+<script src="js/engine.js?v=20261217"></script>
+<script src="js/setup.js?v=20261217"></script>
+<script src="js/schedule.js?v=20261217"></script>
+<script src="js/results.js?v=20261217"></script>
+<script src="js/share.js?v=20261217"></script>
+<script src="js/market.js?v=20261217"></script>
+<script src="js/players.js?v=20261217"></script>
+<script src="js/register.js?v=20261217"></script>
+<script src="js/profile.js?v=20261217"></script>
+<script src="js/americano.js?v=20261217"></script>
+<script src="js/dashboard.js?v=20261217"></script>
+<script src="js/chat.js?v=20261217"></script>
+<script src="js/friendly.js?v=20261217"></script>
+<script src="js/gym.js?v=20261217"></script>
+<script src="js/follow.js?v=20261217"></script>
+<script src="js/info.js?v=20261217"></script>
+<script src="js/main.js?v=20261217"></script>
+<script type="module" src="js/cloud.js?v=20261217"></script>
 </body>
 </html>

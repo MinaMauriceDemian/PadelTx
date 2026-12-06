@@ -48,7 +48,7 @@ async function openResultsImage(){
 const list=dashRanking();
 if(!list.length){toast("There's no ranking yet. Enter some results first.");return}
 $("resImg").removeAttribute("src");$("resMsg").textContent="Making the image…";$("resultDlg").showModal();
-try{if(document.fonts)await Promise.all([document.fonts.load('800 80px "Barlow"'),document.fonts.load('600 40px "Barlow"'),document.fonts.load('800 80px "Barlow Condensed"')])}catch(e){}
+try{if(document.fonts)await Promise.all([document.fonts.load('800 80px "Archivo"'),document.fonts.load('600 40px "Archivo"'),document.fonts.load('800 80px "Archivo"')])}catch(e){}
 const c=drawResults(list);
 resBlob=await new Promise(r=>c.toBlob(r,"image/png"));
 $("resImg").src=URL.createObjectURL(resBlob);$("resMsg").textContent="";
@@ -80,7 +80,7 @@ function drawResults(list){
 // square (taller only when more than 5 places follow the podium): court in perspective, 3D podium, glass panel
 const rest=list.slice(3,12),W=1080,PANEL=780,ROW=54,H=Math.max(1080,PANEL+(rest.length?rest.length*ROW+30:0)+(list.length>12?40:0)+100);
 const c=document.createElement("canvas");c.width=W;c.height=H;
-const g=c.getContext("2d"),F=(w,s,cond)=>`${w} ${s}px ${cond?'"Barlow Condensed",':""}"Barlow", system-ui, sans-serif`;
+const g=c.getContext("2d"),F=(w,s,cond)=>`${w} ${s}px "Archivo", system-ui, sans-serif`;
 const fit=(t,maxW,w,size,min,cond)=>{let s=size;g.font=F(w,s,cond);while(g.measureText(t).width>maxW&&s>min){s-=2;g.font=F(w,s,cond)}
   if(g.measureText(t).width>maxW){while(t.length>1&&g.measureText(t+"…").width>maxW)t=t.slice(0,-1);t+="…"}return t};
 const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
