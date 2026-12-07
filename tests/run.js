@@ -198,13 +198,13 @@ section("Home page first; sign in is optional; the wordmark goes home",()=>{
   E('toLogin();continueAsViewer()');check(vis("landing"),"Back to home works");
   E('toLogin();window.__authState({email:"a@b.c",uid:"u1"})');
   check(vis("landing"),"after signing in you land on the home page");
-  check(!vis("heroSignIn")&&vis("heroSignOut")&&vis("lIn"),"home shows My tournaments and Sign out when signed in");
+  check(!vis("heroSignIn")&&vis("heroSignOut")&&vis("heroProfile"),"home shows My profile and Sign out when signed in");
   E('window.__cloudReady()');check(vis("landing")&&E("currentTid")===null,"no tournament opens by itself");
   E('currentTid="AAA1111";showView("app");brandHome()');
   check(vis("landing")&&E("currentTid")===null,"wordmark in a tournament goes home");
   E('showView("market");brandHome()');check(vis("landing"),"wordmark in the marketplace goes home");
   E('window.__authState(null)');check(vis("landing")&&vis("heroSignIn"),"signing out keeps you on the home page as a viewer");
-  check(doc.querySelectorAll("a.brandlink").length===5,"every header's wordmark is a home link");
+  check(doc.querySelectorAll("a.brandlink").length>=5&&[...doc.querySelectorAll("a.brandlink")].every(a=>/brandHome\(\)/.test(a.getAttribute("onclick")||"")),"every header's wordmark is a home link");
   check(errors.length===0,"no script errors: "+errors.join(" | "));
 });
 
@@ -223,6 +223,98 @@ section("Players on teams",()=>{
   check(errors.length===0,"no script errors: "+errors.join(" | "));
 });
 function document_text(E,sel){return E(`(document.querySelector('${sel}')||{}).textContent||""`)}
+
+// ---------- Match result image (js/resultcard.js) ----------
+const QR_LIB=fs.readFileSync(path.join(__dirname,"vendor","qrcode-generator-1.4.4.js"),"utf8");
+function withQr(app){const el=app.doc.createElement("script");el.textContent=QR_LIB;app.doc.body.appendChild(el);return app}
+
+section("Scripts: no function is defined in two files (a later file would silently replace it)",()=>{
+  const seen={};const dup=[];
+  for(const f of SCRIPTS){for(const m of fs.readFileSync(path.join(ROOT,"js",f+".js"),"utf8").matchAll(/^(?:async )?function (\w+)/gm)){if(seen[m[1]])dup.push(m[1]+" ("+seen[m[1]]+", "+f+")");else seen[m[1]]=f}}
+  check(dup.length===0,"duplicate functions: "+dup.join(", "));
+});
+
+section("Result image: single score (best-of games)",()=>{
+  const {E}=loadApp();setTeams(E,8);
+  E(`state.settings.date="";state.scores.gA0={a:4,b:2};refresh()`);
+  const d=E('rcMatchData("gA0")');
+  check(d&&JSON.stringify(d.sets)==="[[4,2,null]]","one score box per team: 4–2");
+  check(d.winner===0&&d.teams[0].name==="T0"&&d.teams[1].name==="T1","winner is the team with more games");
+  check(d.stage==="Group A"&&d.court==="Court 1"&&d.info.map(x=>x.label).join()==="Stage,Court,Tournament","stage, court and tournament filled in");
+  check(d.date===E("todayStr()"),"no tournament date: today's date");
+  check(d.teams[0].initials==="T0"&&d.teams[0].sub==="","initials in the badge, no seed label in the group stage");
+  playAll(E);
+  const q=E('rcMatchData("qf1")'),f=E('rcMatchData("final")');
+  check(q&&q.teams.every(t=>/^(1st|2nd|3rd|4th) Group [A-D]$/.test(t.sub))&&q.stage==="Quarter-final 1","knockout rows show the seed, e.g. 1st Group A");
+  check(f&&f.stage==="Final"&&f.teams.every(t=>t.sub===""),"the final: stage Final, winners of earlier rounds have no seed label");
+});
+
+section("Result image: sets, including a tie-break",()=>{
+  const {E}=loadApp();
+  const s=E('rcNormSets(["6-4","3-6","7-6(5)"])');
+  check(JSON.stringify(s)==="[[6,4,null],[3,6,null],[7,6,5]]","sets and the tie-break points are read: 6–4 3–6 7–6(5)");
+  check(E('rcWinner(rcNormSets(["6-4","3-6","7-6(5)"]))')===0,"winner by sets won (2–1)");
+  check(E('rcWinner([[2,6],[6,2],[6,4]])')===0&&E('rcWinner([[6,4],[4,6]])')===null,"a 1–1 in sets is not finished");
+  check(JSON.stringify(E('rcNormSets([[6,4],[7,6,3]])'))==="[[6,4,null],[7,6,3]]","sets given as numbers work too");
+});
+
+section("Result image: Americano pairs and points",()=>{
+  const {E,doc}=loadApp();
+  E(`state.style="americano";state.teams=["Ana","Ben","Cleo","Dan","Eva","Finn","Gus","Hana"];state.settings={start:"10:00",duration:20,courts:[{name:"Court 1"},{name:"Court 2"}],points:32,rounds:3};state.scores={};rebuild()`);
+  const [m0,m1]=E("allMatches().slice(0,2).map(m=>m.id)");
+  E(`state.scores["${m0}"]={a:21,b:11};state.scores["${m1}"]={a:16,b:16};refresh()`);
+  const d=E(`rcMatchData("${m0}")`);
+  check(d&&d.teams.every(t=>t.players.length===2&&/ & /.test(t.name)),"each side is a pair with both names");
+  check(JSON.stringify(d.sets)==="[[21,11,null]]"&&d.winner===0,"points as one score: 21–11, the pair with more points wins");
+  check(d.stage==="Round 1"&&d.teams[0].initials.length===2,"stage is the round; badge shows the two players' initials");
+  check(E(`rcMatchData("${m1}")`)===null,"a 16–16 draw can't be shared");
+  check(!doc.querySelector(`[data-share="${m0}"]`).hidden&&doc.querySelector(`[data-share="${m1}"]`).hidden,"share button only on the decided match");
+});
+
+section("Result image: long and Arabic names",()=>{
+  const {E,doc}=withQr(loadApp());
+  const name="Mina Maurice Demian & Mohamed Bakr Abdou";  // 40 characters
+  check(name.length===40,"test name is 40 characters");
+  const r=E(`rcFit(${JSON.stringify(name)},560,58,(t,s)=>t.length*s*0.5)`);
+  check(r.size>=Math.ceil(58*0.7)&&r.size<58,"font shrinks, but not below 70% ("+r.size+"px)");
+  check(r.text.endsWith("…")&&r.text.length*r.size*0.5<=560,"then the name is cut with an ellipsis so it fits");
+  const ok=E(`rcFit("Mina & Bakr",560,58,(t,s)=>t.length*s*0.5)`);
+  check(ok.text==="Mina & Bakr"&&ok.size===58,"a short name keeps its full size");
+  setTeams(E,8);const ar="محمد وأحمد";
+  E(`state.teams[0]=${JSON.stringify(ar)};state.scores.gA0={a:4,b:1};refresh()`);
+  const d=E('rcMatchData("gA0")');
+  check(d.teams[0].name===ar&&E(`RC_RTL.test(${JSON.stringify(ar)})`),"Arabic name kept as typed and drawn right-to-left");
+  E('openResultCard("gA0")');
+  check(doc.getElementById("rcDlg").open&&doc.getElementById("rcWho").getAttribute("dir")==="auto"&&doc.getElementById("rcWho").textContent.includes(ar),"share dialog shows the names with dir=auto");
+});
+
+section("Result image: share buttons only on finished matches",()=>{
+  for(const phone of [false,true]){
+    const {E,doc,errors}=loadApp({phone});setTeams(E,8);
+    const btn=id=>doc.querySelector(`[data-share="${id}"]`);
+    check(btn("gA0")&&btn("gA0").hidden&&btn("final").hidden,(phone?"phone":"computer")+": no share button before a match is played");
+    E(`state.scores.gA0={a:4,b:2};refresh()`);
+    check(!btn("gA0").hidden&&btn("gA1").hidden,(phone?"phone":"computer")+": button appears on the finished match only");
+    E(`state.scores.gA0={a:2,b:1};refresh()`);
+    check(btn("gA0").hidden,(phone?"phone":"computer")+": no button while the score isn't final");
+    check(doc.getElementById("rcFinalBtn").hidden,"final ranking: no button before the final");
+    playAll(E);
+    check(!doc.getElementById("rcFinalBtn").hidden&&!btn("final").hidden,(phone?"phone":"computer")+": the final can be shared, also from the ranking");
+    check(errors.length===0,"no script errors: "+errors.join(" | "));
+  }
+});
+
+section("Result image: QR code points to the tournament",()=>{
+  const {E}=withQr(loadApp());setTeams(E,8);
+  E(`currentTid="TEST123";state.scores.gA0={a:4,b:0};refresh()`);
+  const d=E('rcMatchData("gA0")');
+  check(d.url===E("tournamentUrl()")&&/#t=TEST123$/.test(d.url),"the card links to the tournament page");
+  const mods=E(`JSON.stringify(rcQr(${JSON.stringify(d.url)}))`);
+  const ref=E(`(()=>{const q=qrcode(0,"M");q.addData(${JSON.stringify(d.url)});q.make();const n=q.getModuleCount(),o=[];for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++)row.push(q.isDark(r,c));o.push(row)}return JSON.stringify(o)})()`);
+  check(mods&&mods===ref,"QR code encodes exactly the tournament URL");
+  check(E(`JSON.stringify(rcQr("https://example.com/#t=OTHER"))`)!==mods,"a different link gives a different code");
+  check(E('rcQr("")')===null,"no link: no QR code");
+});
 
 async function profileTests(){
   console.log("• Player profile");
@@ -243,21 +335,25 @@ async function profileTests(){
     const profile={displayName:"Mina Morise",city:"Stuttgart",homeClub:"Padel Club Stuttgart",level:3.25,levelHistory:[{level:2.9,at:1750000000000},{level:3.1,at:1755000000000},{level:3.25,at:1760000000000}],hand:"right",side:"left",matchType:"competitive",days:["sat","sun"],times:["morning"],whatsapp:"491701234567",about:"",visibility:"public",createdAt:1}
     let saved=null;
     w.__cloud={getProfile:async uid=>uid==="u1"?{ok:true,profile:{uid:"u1",...profile}}:uid==="priv"?{ok:true,profile:null,private:true}:{ok:true,profile:null},
-      tournamentsOfPlayer:async()=>({ok:true,list:[T]}),saveProfile:async d=>{saved=d;return {ok:true}},listPublicProfiles:async()=>({ok:true,list:[]}),leave(){}};
+      tournamentsOfPlayer:async()=>({ok:true,list:[T]}),matchesOfPlayer:async()=>({ok:true,list:[]}),saveProfile:async d=>{saved=d;return {ok:true}},listPublicProfiles:async()=>({ok:true,list:[]}),leave(){}};
     E('window.CLOUD_ON=true;authUser={uid:"u1",email:"m@x.de",displayName:"Mina",photoURL:""}');
     await E('showProfile("u1")');
-    const body=doc.getElementById("profileBody").textContent;
+    const txt=()=>doc.getElementById("profileBody").textContent,h2s=()=>[...doc.querySelectorAll("#profileBody h2")].map(h=>h.textContent);
     check(!doc.getElementById("profileView").hidden,"profile page opens");
-    ["Level","Level progression","Matches","Statistics","Player preferences","Players I play most with","Clubs"].forEach(s=>check([...doc.querySelectorAll("#profileBody h2")].some(h=>h.textContent===s),"section: "+s));
-    check(body.includes("3.25")&&body.includes("Intermediate")&&/Self-reported/.test(body),"level with band and self-reported label");
+    // the profile opens on overview tiles; each tile opens its own section
+    check(doc.querySelectorAll("#profileBody .ptabs .htile").length===6,"six overview tiles");
+    const secs={level:["Level","Level progression"],stats:["Statistics"],matches:["Matches"],people:["Players I play most with"],prefs:["Player preferences"],clubs:["Clubs"]};
+    Object.entries(secs).forEach(([k,hs])=>{E(`profTab("${k}")`);hs.forEach(t=>check(h2s().includes(t),"section: "+t))});
+    E('profTab("level")');
+    check(txt().includes("3.25")&&txt().includes("Intermediate")&&/Self-reported/.test(txt()),"level with band and self-reported label");
     check(!/playtomic/i.test(doc.body.innerHTML+[...doc.scripts].map(s=>s.textContent).join("")),"no mention of other apps anywhere");
     E('toggleGuide(document.querySelector("#profileBody .infobtn"),"lvGuide")');
     check(!doc.getElementById("lvGuide").hidden&&doc.querySelectorAll("#lvGuide li").length===7,"level guide opens with all 7 levels");
     check(doc.querySelector("#lvGuide li.on")&&/Intermediate/.test(doc.querySelector("#lvGuide li.on").textContent),"guide highlights the player's level");
-    check(doc.querySelectorAll(".pchart circle").length===3,"level progression chart");
-    check(doc.querySelectorAll(".pmatches li").length>0&&body.includes("Autumn Cup"),"matches listed");
-    check(body.includes("Omar")&&body.includes("Sara"),"partners and opponents listed");
-    check(/Edit profile/.test(body),"own profile can be edited");
+    check(doc.querySelectorAll(".pchart").length===1&&doc.querySelectorAll(".pchart circle").length>=3,"level progression chart (saved levels plus levels from results)");
+    E('profTab("matches")');check(doc.querySelectorAll(".pmatches li").length>0&&txt().includes("Autumn Cup"),"matches listed");
+    E('profTab("people")');check(txt().includes("Omar")&&txt().includes("Sara"),"partners and opponents listed");
+    E('profTab(null)');check(/Edit profile/.test(txt()),"own profile can be edited");
     await E('showProfile("priv")');check(/This profile is private/.test(doc.getElementById("profileBody").textContent),"private profile message");
     await E('showProfile("nobody")');check(/Profile not found/.test(doc.getElementById("profileBody").textContent),"unknown player message");
     // editing
@@ -356,7 +452,7 @@ section("Americano: switching style, players and phone view",()=>{
 section("Teams panel opens and closes like Setup",()=>{
   const {E,doc}=loadApp();setTeams(E,8);
   const box=doc.getElementById("teamsBox");
-  check(box&&box.tagName==="DETAILS"&&!box.open,"Teams is a closed panel at first");
+  check(box&&box.tagName==="DETAILS"&&box.open,"Teams fills its own part of the page and stays open");
   check(/8 teams · 2 groups · T0, T1, T2, T3…/.test(doc.getElementById("teamsSum").textContent),"summary shows count, groups and first names");
   E('addPlayerToTeam(0,{name:"Omar"})');check(/1 with players/.test(doc.getElementById("teamsSum").textContent),"summary counts teams with players");
   E('state.style="americano";state.teams=Array.from({length:10},(_,i)=>"P"+i);state.teamPlayers={};rebuild()');

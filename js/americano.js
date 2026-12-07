@@ -258,7 +258,7 @@ function amBuildTable(ms){
       r2+=`<td class="sc${sep}" data-m="${m.id}">${amInputHtml(m.id,"a")}</td><td class="sc" data-m="${m.id}">${amInputHtml(m.id,"b")}</td>`;
     }
     const over=rd.ids.some(id=>ms.byId[id].over);
-    r1+=`<td class="stage" rowspan="2"><span class="chip chipA">Round ${rd.round}</span>${rd.sit.length?`<small class="amsit">${amSitText(rd)}</small>`:""}${over?'<small class="overtag">after court hours</small>':""}<span class="latebadge" data-slb="${s}" hidden>⏰ Running late</span></td></tr>`;
+    r1+=`<td class="stage" rowspan="2"><span class="chip chipA">Round ${rd.round}</span>${rd.ids.map(id=>`<div class="bol"><span class="cname${ms.byId[id].court}"></span>${rcBtn(id)}</div>`).join("")}${rd.sit.length?`<small class="amsit">${amSitText(rd)}</small>`:""}${over?'<small class="overtag">after court hours</small>':""}<span class="latebadge" data-slb="${s}" hidden>⏰ Running late</span></td></tr>`;
     h+=r1+r2+`</tr>`;
   });
   if(ms.mxWait)h+=`<tr class="band mxwait"><td colspan="${span}">Round ${ms.mxWait}<small>${mxWaitText(ms)}</small></td></tr>`;
@@ -266,7 +266,7 @@ function amBuildTable(ms){
 }
 function amBuildCards(ms){
   const side=(m,k)=>`<div class="mteam"><span class="tn" id="${m.id}-${k}" dir="auto"></span><div class="stepper"><button class="stepbtn" onclick="amBump('${m.id}','${k}',-1)" aria-label="One point less">−</button>${amInputHtml(m.id,k)}<button class="stepbtn" onclick="amBump('${m.id}','${k}',1)" aria-label="One point more">+</button></div></div>`;
-  const slides=ms.rounds.map(rd=>`<div class="mslot" data-slot="${rd.slot}" data-label="Round ${rd.round} of ${amRounds()}"><div class="mslot-h"><b class="slot-time" data-time="${rd.slot}"></b><span class="slotno">Round ${rd.round}</span><span class="nowtag">Now</span><span class="nexttag">Next</span><span class="latebadge" data-slb="${rd.slot}" hidden>⏰ Late</span></div>${rd.ids.map(id=>{const m=ms.byId[id];return `<div class="mtile" data-m="${m.id}"><div class="mtile-h"><span class="court cname${m.court}"></span>${m.over?'<small class="overtag">after court hours</small>':""}</div>${side(m,"a")}${side(m,"b")}</div>`}).join("")}${rd.sit.length?`<p class="note amsit-card">${amSitText(rd)}</p>`:""}</div>`).join("");
+  const slides=ms.rounds.map(rd=>`<div class="mslot" data-slot="${rd.slot}" data-label="Round ${rd.round} of ${amRounds()}"><div class="mslot-h"><b class="slot-time" data-time="${rd.slot}"></b><span class="slotno">Round ${rd.round}</span><span class="nowtag">Now</span><span class="nexttag">Next</span><span class="latebadge" data-slb="${rd.slot}" hidden>⏰ Late</span></div>${rd.ids.map(id=>{const m=ms.byId[id];return `<div class="mtile" data-m="${m.id}"><div class="mtile-h"><span class="court cname${m.court}"></span>${m.over?'<small class="overtag">after court hours</small>':""}</div>${side(m,"a")}${side(m,"b")}<div class="mtile-f">${rcBtn(m.id)}</div></div>`}).join("")}${rd.sit.length?`<p class="note amsit-card">${amSitText(rd)}</p>`:""}</div>`).join("");
   return `<div class="mcards">${carouselHtml(slides)}<p class="note" id="filterEmpty" hidden>No matches to show here.</p>${ms.mxWait?`<p class="note mxwait-note">Round ${ms.mxWait} ${mxWaitText(ms)}</p>`:""}</div>`
 }
 let amBuiltRounds=-1;

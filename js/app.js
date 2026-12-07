@@ -22,7 +22,7 @@ function cloudWrite(u){if(window.CLOUD_ON&&window.__cloud)window.__cloud.write(u
 let toastTimer;
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,5000)}
 window.__toast=toast;
-function showView(v){view=v;$("loginView").hidden=v!=="login";$("landing").hidden=v!=="landing";$("appView").hidden=v!=="app";$("marketView").hidden=v!=="market";$("profileView").hidden=v!=="profile";$("toursView").hidden=v!=="tours";$("mineView").hidden=v!=="mine";$("gymView").hidden=v!=="gym"}
+function showView(v){view=v;$("loginView").hidden=v!=="login";$("landing").hidden=v!=="landing";$("appView").hidden=v!=="app";$("marketView").hidden=v!=="market";$("profileView").hidden=v!=="profile";$("toursView").hidden=v!=="tours";$("mineView").hidden=v!=="mine";$("gymView").hidden=v!=="gym";$("resultView").hidden=v!=="result"}
 // Where "home" is: signed-in people and viewers go to the tournament list, everyone else to the login page
 // The home page is the start for everyone; signing in is optional and chosen from there
 const homeView=()=>"landing";
@@ -89,6 +89,7 @@ if(location.hash==="#market")showMarket();
 else if(location.hash==="#tours")showTours();
 else if(location.hash==="#mine")showMine();
 else if(location.hash==="#gym")showGym();
+else if(location.hash==="#result")showResultCard();
 else if(pid)showProfile(pid);
 else if(id){enterTournament(id,"findMsg")}
 };
@@ -312,7 +313,7 @@ function hpStatCard(rate,series,label,example){
 }
 async function renderHomeStats(){
   const box=$("homeStats");if(!box)return;
-  if(!authUser||!window.__cloud){box.innerHTML=hpStatCard(64,[50,40,55,52,60,58,66,62,70,64],"Win rate over the last 10 matches",true);return}
+  if(!authUser||!window.__cloud||!window.__cloud.tournamentsOfPlayer||!window.__cloud.matchesOfPlayer){box.innerHTML=hpStatCard(64,[50,40,55,52,60,58,66,62,70,64],"Win rate over the last 10 matches",true);return}
   if(homeStatsFor===authUser.uid&&homeStatsData){box.innerHTML=homeStatsData;return}
   box.innerHTML='<p class="note">Loading your matches…</p>';
   const uid=authUser.uid,[t,f]=await Promise.all([window.__cloud.tournamentsOfPlayer(uid),window.__cloud.matchesOfPlayer(uid)]);
@@ -407,7 +408,8 @@ if(location.hash==="#market"){if(currentTid&&window.__cloud){window.__cloud.leav
 if(location.hash==="#tours"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showTours();return}
 if(location.hash==="#mine"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showMine();return}
 if(location.hash==="#gym"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showGym();return}
-if((view==="tours"||view==="mine"||view==="gym")&&!hashId()){showView("landing");renderLanding();return}
+if(location.hash==="#result"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showResultCard();return}
+if((view==="tours"||view==="mine"||view==="gym"||view==="result")&&!hashId()){showView("landing");renderLanding();return}
 const pid=profileHash();if(pid){if(pid!==prof.uid||view!=="profile")showProfile(pid);return}
 if(view==="profile"&&!hashId()){showView("landing");renderLanding();return}
 const id=hashId();
