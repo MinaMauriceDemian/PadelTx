@@ -1413,7 +1413,7 @@ h1.brand{font-style:normal;letter-spacing:.02em}
 .hp-credit a{color:inherit}
 @media(max-width:900px){
   .hp-photo{width:100%;-webkit-mask-image:none;mask-image:none}
-  .hp-photo img{object-position:45% 10%}
+  .hp-photo img{object-position:55% 18%}
   .hp-photo::after{background:linear-gradient(180deg,rgba(5,12,33,.88) 0%,rgba(5,12,33,.72) 38%,rgba(5,12,33,.45) 60%,rgba(10,30,76,.92) 82%,var(--hp-bg2) 100%)}
   .hp-main{min-height:0;padding-bottom:150px}
 }
