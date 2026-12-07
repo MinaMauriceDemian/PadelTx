@@ -59,7 +59,7 @@ async function showProfile(uid){
   showView("profile");window.scrollTo(0,0);
   $("profileBody").innerHTML='<div class="card"><p class="note">Loading profile…</p></div>';
   if(!window.CLOUD_ON||!window.__cloud){$("profileBody").innerHTML='<div class="card"><p class="note">Player profiles work on the online site.</p></div>';return}
-  const [p,t,f]=await Promise.all([window.__cloud.getProfile(uid),window.__cloud.tournamentsOfPlayer(uid),window.__cloud.matchesOfPlayer(uid)]);
+  const [p,t,f]=await Promise.all([window.__cloud.getProfile(uid),window.__cloud.tournamentsOfPlayer(uid),window.__cloud.matchesOfPlayer?window.__cloud.matchesOfPlayer(uid):{ok:true,list:[]}]);
   if(prof.uid!==uid)return;
   const own=!!authUser&&authUser.uid===uid;
   if(!p.ok){$("profileBody").innerHTML=`<div class="card"><p class="note">Could not load this profile (${esc(p.error)}).</p></div>`;return}

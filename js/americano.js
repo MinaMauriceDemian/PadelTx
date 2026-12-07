@@ -13,15 +13,17 @@
 // Sitting out = 5, the average. In timed Mexicano a drawn round is only fixed once its first score is entered,
 // because a timed score can't tell a live score from a final one.
 //
-// This file only takes over when a tournament's style is "americano", "mexicano" or "mexicano_time": it wraps the Groups + knockout functions
+// Timed Americano ("americano_time") is the Americano rotation with the same timed scoring.
+//
+// This file only takes over when a tournament's style is "americano", "americano_time", "mexicano" or "mexicano_time": it wraps the Groups + knockout functions
 // (allMatches, score checks, setup, schedule, results, sharing, printing) and calls the originals otherwise.
 const AM_MAX=24,AM_POINTS=[16,21,24,32],TIME_SHARE=10,TIME_MAX=99;
-const AM_STYLES=["americano","mexicano","mexicano_time"];
+const AM_STYLES=["americano","americano_time","mexicano","mexicano_time"];
 const isAm=()=>AM_STYLES.includes(state.style);
 const isMx=()=>state.style==="mexicano"||state.style==="mexicano_time";
-const amLabel=()=>state.style==="mexicano_time"?"Mexicano (timed)":isMx()?"Mexicano":"Americano";
+const amLabel=()=>state.style==="mexicano_time"?"Mexicano (timed)":state.style==="americano_time"?"Americano (timed)":isMx()?"Mexicano":"Americano";
 function amPoints(){const v=+state.settings.points;return v>=4&&v<=64?v:24}
-const amTimed=()=>state.style==="mexicano_time";
+const amTimed=()=>state.style==="mexicano_time"||state.style==="americano_time";
 // Points a player earns from one match: in timed play their share of the rounds, otherwise the points their pair won
 function amShare(f,a){return amTimed()?(f+a?Math.round(100*TIME_SHARE*f/(f+a))/100:TIME_SHARE/2):f}
 const amSitPts=()=>amTimed()?TIME_SHARE/2:amPoints()/2;
@@ -256,7 +258,7 @@ function amBuildTable(ms){
       r2+=`<td class="sc${sep}" data-m="${m.id}">${amInputHtml(m.id,"a")}</td><td class="sc" data-m="${m.id}">${amInputHtml(m.id,"b")}</td>`;
     }
     const over=rd.ids.some(id=>ms.byId[id].over);
-    r1+=`<td class="stage" rowspan="2"><span class="chip chipA">Round ${rd.round}</span>${rd.sit.length?`<small class="amsit">${amSitText(rd)}</small>`:""}${over?'<small class="overtag">after court hours</small>':""}<span class="latebadge" data-slb="${s}" hidden>⏰ Running late</span></td></tr>`;
+    r1+=`<td class="stage" rowspan="2"><span class="chip chipA">Round ${rd.round}</span>${rd.ids.map(id=>`<div class="bol"><span class="cname${ms.byId[id].court}"></span>${rcBtn(id)}</div>`).join("")}${rd.sit.length?`<small class="amsit">${amSitText(rd)}</small>`:""}${over?'<small class="overtag">after court hours</small>':""}<span class="latebadge" data-slb="${s}" hidden>⏰ Running late</span></td></tr>`;
     h+=r1+r2+`</tr>`;
   });
   if(ms.mxWait)h+=`<tr class="band mxwait"><td colspan="${span}">Round ${ms.mxWait}<small>${mxWaitText(ms)}</small></td></tr>`;
@@ -264,7 +266,7 @@ function amBuildTable(ms){
 }
 function amBuildCards(ms){
   const side=(m,k)=>`<div class="mteam"><span class="tn" id="${m.id}-${k}" dir="auto"></span><div class="stepper"><button class="stepbtn" onclick="amBump('${m.id}','${k}',-1)" aria-label="One point less">−</button>${amInputHtml(m.id,k)}<button class="stepbtn" onclick="amBump('${m.id}','${k}',1)" aria-label="One point more">+</button></div></div>`;
-  const slides=ms.rounds.map(rd=>`<div class="mslot" data-slot="${rd.slot}" data-label="Round ${rd.round} of ${amRounds()}"><div class="mslot-h"><b class="slot-time" data-time="${rd.slot}"></b><span class="slotno">Round ${rd.round}</span><span class="nowtag">Now</span><span class="nexttag">Next</span><span class="latebadge" data-slb="${rd.slot}" hidden>⏰ Late</span></div>${rd.ids.map(id=>{const m=ms.byId[id];return `<div class="mtile" data-m="${m.id}"><div class="mtile-h"><span class="court cname${m.court}"></span>${m.over?'<small class="overtag">after court hours</small>':""}</div>${side(m,"a")}${side(m,"b")}</div>`}).join("")}${rd.sit.length?`<p class="note amsit-card">${amSitText(rd)}</p>`:""}</div>`).join("");
+  const slides=ms.rounds.map(rd=>`<div class="mslot" data-slot="${rd.slot}" data-label="Round ${rd.round} of ${amRounds()}"><div class="mslot-h"><b class="slot-time" data-time="${rd.slot}"></b><span class="slotno">Round ${rd.round}</span><span class="nowtag">Now</span><span class="nexttag">Next</span><span class="latebadge" data-slb="${rd.slot}" hidden>⏰ Late</span></div>${rd.ids.map(id=>{const m=ms.byId[id];return `<div class="mtile" data-m="${m.id}"><div class="mtile-h"><span class="court cname${m.court}"></span>${m.over?'<small class="overtag">after court hours</small>':""}</div>${side(m,"a")}${side(m,"b")}<div class="mtile-f">${rcBtn(m.id)}</div></div>`}).join("")}${rd.sit.length?`<p class="note amsit-card">${amSitText(rd)}</p>`:""}</div>`).join("");
   return `<div class="mcards">${carouselHtml(slides)}<p class="note" id="filterEmpty" hidden>No matches to show here.</p>${ms.mxWait?`<p class="note mxwait-note">Round ${ms.mxWait} ${mxWaitText(ms)}</p>`:""}</div>`
 }
 let amBuiltRounds=-1;

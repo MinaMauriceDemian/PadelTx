@@ -11,7 +11,7 @@ function $(id){return document.getElementById(id)}
 // viewer = read-only · editor = can enter scores · admin = everything (roles are per tournament)
 const DEFAULT_SETTINGS={start:"12:00",duration:20,date:""};
 // No "courts" here on purpose: older tournaments keep their court1/court2 names (see courtsCfg in engine.js)
-window.__defaults=(n=8,style)=>({teams:Array.from({length:n},(_,i)=>["americano","mexicano","mexicano_time"].includes(style)?"Player "+(i+1):defaultTeamName(i)),settings:{...DEFAULT_SETTINGS,date:todayStr(),courts:[{name:"Court 1"},{name:"Court 2"}]}});
+window.__defaults=(n=8,style)=>({teams:Array.from({length:n},(_,i)=>AM_STYLES.includes(style)?"Player "+(i+1):defaultTeamName(i)),settings:{...DEFAULT_SETTINGS,date:todayStr(),courts:[{name:"Court 1"},{name:"Court 2"}]}});
 function resetState(){state={teams:[...defaultTeams],teamPlayers:{},scores:{},bestOf:{},moves:{},style:"groups_ko",visibility:"public",settings:{...DEFAULT_SETTINGS},sfPairing:0}}
 let role=window.CLOUD_ON?"viewer":"admin", authUser=null, cloudStatus="", view="app", currentTid=null, booted=false, autoOpen=true, myReq=null, requests=[], mine=[];
 const canScore=()=>role==="editor"||role==="admin";
@@ -22,7 +22,7 @@ function cloudWrite(u){if(window.CLOUD_ON&&window.__cloud)window.__cloud.write(u
 let toastTimer;
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,5000)}
 window.__toast=toast;
-function showView(v){view=v;$("loginView").hidden=v!=="login";$("landing").hidden=v!=="landing";$("appView").hidden=v!=="app";$("marketView").hidden=v!=="market";$("profileView").hidden=v!=="profile";$("toursView").hidden=v!=="tours";$("mineView").hidden=v!=="mine";$("gymView").hidden=v!=="gym"}
+function showView(v){view=v;$("loginView").hidden=v!=="login";$("landing").hidden=v!=="landing";$("appView").hidden=v!=="app";$("marketView").hidden=v!=="market";$("profileView").hidden=v!=="profile";$("toursView").hidden=v!=="tours";$("mineView").hidden=v!=="mine";$("gymView").hidden=v!=="gym";$("resultView").hidden=v!=="result"}
 // Where "home" is: signed-in people and viewers go to the tournament list, everyone else to the login page
 // The home page is the start for everyone; signing in is optional and chosen from there
 const homeView=()=>"landing";
@@ -89,6 +89,7 @@ if(location.hash==="#market")showMarket();
 else if(location.hash==="#tours")showTours();
 else if(location.hash==="#mine")showMine();
 else if(location.hash==="#gym")showGym();
+else if(location.hash==="#result")showResultCard();
 else if(pid)showProfile(pid);
 else if(id){enterTournament(id,"findMsg")}
 };
@@ -134,10 +135,10 @@ if(r&&r.ok)toast("Request sent. Use “Message the admin on WhatsApp” to let t
 function renderLanding(){
 if($("heroSignIn")){$("heroSignIn").hidden=!!authUser;$("heroSignOut").hidden=!authUser;$("heroProfile").hidden=!authUser}
 $("tileMineTitle").textContent=authUser?"My tournaments":"Create a tournament";
-$("tileMineSub").textContent=authUser?"Create a new one, or open one you run.":"Schedule, live scores and leaderboard, free in a minute.";
-$("tileMeTitle").textContent=authUser?"My profile":"Sign in";
-$("tileMeSub").textContent=authUser?"Your level, matches and results.":"Create tournaments, register and keep your player profile.";
-loadPublic();renderInstallTip();
+$("tileMineSub").textContent="";
+$("tileMeTitle").textContent=authUser?"Open my profile":"Sign in to start";
+$("tileMeSub").textContent=authUser?"Your level, win rate and every match you played: tournament matches and the friendlies you log.":"Every tournament match and every friendly you log adds to your level, win rate and match history.";
+loadPublic();renderInstallTip();renderHomeStats();
 // "Create a tournament" was pressed before signing in: continue there
 let want=false;try{want=sessionStorage.getItem("padelCreate")==="1"}catch(e){}
 if(authUser&&want)location.hash="mine"
@@ -188,6 +189,7 @@ const first=document.querySelector(`#newForm .wz[data-step="${wzStep}"] input,#n
 const WZ_HINT={groups_ko:"Teams of two play in groups, then the best teams go into a knockout (quarter-finals, semi-finals, final).",
   americano:"Everyone signs up alone and gets a new partner every round. Each match is played to a fixed number of points.",
   mexicano:"Like Americano, but after round 1 the leaderboard decides who plays together, so matches stay close.",
+  americano_time:"Americano where every match lasts a set time: new partner every round, and the rounds you win decide your points.",
   mexicano_time:"Mexicano where every match lasts a set time; the rounds you win decide your points."};
 function wzHint(){
 const st=$("newStyle").value||"groups_ko",am=AM_STYLES.includes(st),n=+$("newTeams").value||8,c=+$("newCourts").value||2,dur=+$("newDur").value||20;
@@ -231,7 +233,7 @@ return diff===0?"Today":diff===1?"Tomorrow":diff===-1?"Yesterday":d.toLocaleDate
 }
 function tMeta(t){
 const dl=dayLabel(t.date);
-return [dl?dl+(t.start?" · "+t.start:""):"",t.venue,t.results>0&&t.st&&t.st.k!=="finished"?`${t.results} match${t.results>1?"es":""} played`:"",["americano","mexicano","mexicano_time"].includes(t.style)?`${(STYLES.find(x=>x[0]===t.style)||[,""])[1]} · ${t.teams} players`:`${t.teams} teams`].filter(Boolean).map(esc).join(" · ")
+return [dl?dl+(t.start?" · "+t.start:""):"",t.venue,t.results>0&&t.st&&t.st.k!=="finished"?`${t.results} match${t.results>1?"es":""} played`:"",AM_STYLES.includes(t.style)?`${(STYLES.find(x=>x[0]===t.style)||[,""])[1]} · ${t.teams} players`:`${t.teams} teams`].filter(Boolean).map(esc).join(" · ")
 }
 const statusChip=t=>`<span class="stchip st-${t.st.k}">${t.st.k==="live"?'<i aria-hidden="true"></i>':""}${t.st.l}</span>`;
 async function loadMine(){
@@ -283,7 +285,45 @@ if($("regRow")){$("regRow").hidden=!reg.length;$("regList2").innerHTML=reg.map(r
 if(home)home.innerHTML=pubListHtml(pubCache);
 const live=pubCache.filter(t=>t.st.k==="live").length,today=pubCache.filter(t=>t.st.k==="today").length,b=$("tileFollowBadges");
 if(b)b.innerHTML=[live?`<span class="stchip st-live"><i aria-hidden="true"></i>${live} live now</span>`:"",today?`<span class="stchip st-today">${today} today</span>`:"",reg.length?`<span class="chip regchip">${reg.length} open for registration</span>`:""].join("");
-if(all)all.innerHTML=pubListHtml(pubCache)
+if(all)all.innerHTML=pubListHtml(pubCache);
+renderHomeTours()
+}
+/* ---------- Home: upcoming tournaments and your performance ---------- */
+const HP_COURT='<svg viewBox="0 0 120 80" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"><path d="M30 72 L44 18 H76 L90 72 Z"/><path d="M34 56 H86 M40 32 H80 M60 32 V56"/></g><path d="M37 44 H83" stroke="#fff" stroke-width="2"/><circle cx="68" cy="38" r="2.4" fill="#E4F53B"/></svg>';
+function hpTour(t){
+  const d=t.date?new Date(t.date+"T00:00"):null,ok=d&&!isNaN(d),am=AM_STYLES.includes(t.style),id=esc(t.id);
+  return `<article class="hp-t"><div class="hp-timg">${HP_COURT}</div>
+  <div class="hp-date">${ok?`<small>${esc(d.toLocaleDateString(undefined,{month:"short"}))}</small><b>${d.getDate()}</b>`:`<small>Date</small><b class="tba">TBA</b>`}</div>
+  <div class="hp-tmain"><span class="hp-ttop">${statusChip(t)}</span><b dir="auto">${esc(t.name)}</b>
+  <span class="hp-tmeta"><svg class="ic" aria-hidden="true"><use href="#i-pin"></use></svg>${esc(t.venue||"Venue not set yet")}</span>
+  <span class="hp-tmeta"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg>${t.teams} ${am?"players":"teams"}${t.start?" · starts "+esc(t.start):""}</span></div>
+  ${t.regOpen?`<button type="button" class="hp-btn" onclick="openToRegister('${id}')">Register</button>`:`<button type="button" class="hp-btn soft" onclick="enterTournament('${id}','findMsg')">Follow</button>`}</article>`
+}
+function renderHomeTours(){
+  const box=$("homeTours");if(!box)return;
+  const up=pubCache.filter(t=>t.st.k!=="finished").slice(0,3);
+  box.innerHTML=up.length?up.map(hpTour).join(""):`<div class="hp-empty"><p>No upcoming public tournaments right now. Start one and players can register here.</p><button type="button" class="hp-btn" onclick="startCreate()">Create a tournament</button></div>`;
+}
+// Win rate ring and a line of the win rate over the last matches: the signed-in player's own, or a marked example
+let homeStatsFor=null,homeStatsData=null;
+function hpStatCard(rate,series,label,example){
+  const C=2*Math.PI*40,pts=series.length>1?series.map((v,i)=>`${(i/(series.length-1)*196+2).toFixed(1)},${(76-v*0.72).toFixed(1)}`).join(" "):"";
+  return `${example?'<span class="hp-ex">Example</span>':""}<div class="hp-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="tr"/><circle cx="50" cy="50" r="40" class="fg" stroke-dasharray="${(C*rate/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/></svg><b>${rate}%</b><small>Win rate</small></div>
+  <div class="hp-line">${pts?`<svg viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20H200M0 40H200M0 60H200" class="grid"/><polyline points="${pts}" class="ln"/></svg>`:'<p class="note">Your trend appears after a few matches.</p>'}<small>${esc(label)}</small></div>`
+}
+async function renderHomeStats(){
+  const box=$("homeStats");if(!box)return;
+  if(!authUser||!window.__cloud||!window.__cloud.tournamentsOfPlayer||!window.__cloud.matchesOfPlayer){box.innerHTML=hpStatCard(64,[50,40,55,52,60,58,66,62,70,64],"Win rate over the last 10 matches",true);return}
+  if(homeStatsFor===authUser.uid&&homeStatsData){box.innerHTML=homeStatsData;return}
+  box.innerHTML='<p class="note">Loading your matches…</p>';
+  const uid=authUser.uid,[t,f]=await Promise.all([window.__cloud.tournamentsOfPlayer(uid),window.__cloud.matchesOfPlayer(uid)]);
+  if(!authUser||authUser.uid!==uid)return;
+  const S=computePlayerStats(uid,t.ok?t.list:[],f.ok?f.list.filter(m=>m.status==="confirmed"):[]);
+  const ms=[...S.matches].sort((a,b)=>(a.at||0)-(b.at||0)).slice(-12);let w=0;
+  const series=ms.map((m,i)=>{if(m.won)w++;return Math.round(w/(i+1)*100)});
+  homeStatsFor=uid;homeStatsData=S.played?hpStatCard(S.rate,series,`Your win rate over the last ${ms.length} match${ms.length>1?"es":""}`,false)
+    :hpStatCard(0,[],"No matches yet. Play a tournament or log a friendly match.",false);
+  box.innerHTML=homeStatsData;
 }
 function showTours(){showView("tours");window.scrollTo(0,0);if(pubCache.length)renderPublic();loadPublic()}
 // Organiser tools
@@ -368,7 +408,8 @@ if(location.hash==="#market"){if(currentTid&&window.__cloud){window.__cloud.leav
 if(location.hash==="#tours"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showTours();return}
 if(location.hash==="#mine"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showMine();return}
 if(location.hash==="#gym"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showGym();return}
-if((view==="tours"||view==="mine"||view==="gym")&&!hashId()){showView("landing");renderLanding();return}
+if(location.hash==="#result"){if(currentTid&&window.__cloud){window.__cloud.leave();currentTid=null}showResultCard();return}
+if((view==="tours"||view==="mine"||view==="gym"||view==="result")&&!hashId()){showView("landing");renderLanding();return}
 const pid=profileHash();if(pid){if(pid!==prof.uid||view!=="profile")showProfile(pid);return}
 if(view==="profile"&&!hashId()){showView("landing");renderLanding();return}
 const id=hashId();

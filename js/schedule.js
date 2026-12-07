@@ -31,7 +31,7 @@ const band=(t,sm,cls,extra)=>`<tr class="band ${cls||""}"><td colspan="${span}">
 const stageCell=(s,arr)=>{
   if(!arr.length)return `<td class="stage" rowspan="2"><small class="note">${s>ms.autoLast?"Extra time: free":"Free"}</small></td>`;
   const chips=[...new Set(arr.map(x=>`<span class="chip ${chipFor(x)}">${esc(x.stage)}</span>`))].join(" ");
-  const bos=arr.map(x=>`<div class="bol"><span class="cname${x.court}"></span>${boSelect(x.id)}${moveTools(x)}</div>`).join("");
+  const bos=arr.map(x=>`<div class="bol"><span class="cname${x.court}"></span>${boSelect(x.id)}${moveTools(x)}${rcBtn(x.id)}</div>`).join("");
   return `<td class="stage" rowspan="2">${chips}${bos}${arr.some(x=>x.over)?'<small class="overtag">after court hours</small>':""}<span class="latebadge" data-slb="${s}" hidden>⏰ Running late</span></td>`
 };
 const row=s=>{
@@ -61,7 +61,7 @@ function buildCards(ms){
 const bySlot={};ms.forEach(m=>(bySlot[m.slot]=bySlot[m.slot]||[]).push(m));
 const {gs,ks,xs}=slotsBySection(ms);
 const side=(m,k)=>`<div class="mteam"><span class="tn" id="${m.id}-${k}" dir="auto"></span><div class="stepper"><button class="stepbtn" onclick="bump('${m.id}','${k}',-1)" aria-label="One round less">−</button>${scoreInput(m.id,k)}<button class="stepbtn" onclick="bump('${m.id}','${k}',1)" aria-label="One round more">+</button></div></div>`;
-const tile=m=>`<div class="mtile${m.moved?" movedtile":""}" data-m="${m.id}"><div class="mtile-h"><span class="court cname${m.court}"></span><span class="chip ${chipFor(m)}">${esc(m.stage)}</span></div>${side(m,"a")}${side(m,"b")}<div class="mtile-f">${boSelect(m.id)}${moveTools(m)}${m.over?'<small class="overtag">after court hours</small>':""}</div></div>`;
+const tile=m=>`<div class="mtile${m.moved?" movedtile":""}" data-m="${m.id}"><div class="mtile-h"><span class="court cname${m.court}"></span><span class="chip ${chipFor(m)}">${esc(m.stage)}</span></div>${side(m,"a")}${side(m,"b")}<div class="mtile-f">${rcBtn(m.id)}${boSelect(m.id)}${moveTools(m)}${m.over?'<small class="overtag">after court hours</small>':""}</div></div>`;
 const part=s=>s>ms.autoLast?"Extra time":s>ms.groupSlots?"Knockout":"Group stage";
 const card=s=>{const list=bySlot[s]||[];return `<div class="mslot${s>ms.autoLast?" xslot":""}" data-slot="${s}" data-label="${part(s)}"><div class="mslot-h"><b class="slot-time" data-time="${s}"></b><span class="slotno">${part(s)}</span><span class="nowtag">Now</span><span class="nexttag">Next</span><span class="latebadge" data-slb="${s}" hidden>⏰ Late</span></div>${list.length?list.map(tile).join(""):`<p class="note mfree">${s>ms.autoLast?"Extra time: free":"Free"}</p>`}</div>`};
 let h=(ms.tpl.sfPicker?`<div class="picker">${sfPicker()}</div>`:"")+`<div class="mcar-admin adminonly">${spareTools()}</div>`;
